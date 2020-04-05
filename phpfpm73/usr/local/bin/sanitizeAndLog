@@ -1,0 +1,101 @@
+#!/usr/local/bin/php -q
+<?php
+
+// Read input from stdio, filter it, and echo the results.
+// Usage: cat error.log | php -q striptags.php > error-filtered.log
+
+function strip_html_tags($text) {
+
+    // Remove HTML tags, as well as script/style tags and their contents.
+    // Thx: http://nadeausoftware.com/articles/2007/09/php_tip_how_strip_html_tags_web_page
+    $text = preg_replace(
+        array(
+          // Remove invisible content
+            '@<head[^>]*?>.*?</head>@siu',
+            '@<style[^>]*?>.*?</style>@siu',
+            '@<script[^>]*?.*?</script>@siu',
+            '@<object[^>]*?.*?</object>@siu',
+            '@<embed[^>]*?.*?</embed>@siu',
+            '@<applet[^>]*?.*?</applet>@siu',
+            '@<noframes[^>]*?.*?</noframes>@siu',
+            '@<noscript[^>]*?.*?</noscript>@siu',
+            '@<noembed[^>]*?.*?</noembed>@siu',
+          // Add line breaks before and after blocks
+            '@</?((address)|(blockquote)|(center)|(del))@iu',
+            '@</?((div)|(h[1-9])|(ins)|(isindex)|(p)|(pre))@iu',
+            '@</?((dir)|(dl)|(dt)|(dd)|(li)|(menu)|(ol)|(ul))@iu',
+            '@</?((table)|(th)|(td)|(caption))@iu',
+            '@</?((form)|(button)|(fieldset)|(legend)|(input))@iu',
+            '@</?((label)|(select)|(optgroup)|(option)|(textarea))@iu',
+            '@</?((frameset)|(frame)|(iframe))@iu',
+        ),
+        array(
+            ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ', ' ',
+            "\n\$0", "\n\$0", "\n\$0", "\n\$0", "\n\$0", "\n\$0",
+            "\n\$0", "\n\$0",
+        ),
+        $text );
+
+    $text = strip_tags($text);
+
+    // Collapse multiple newlines.
+    $arr = split("\n", $text);
+    $out = "";
+    foreach($arr as $line) {
+        $line = trim($line);
+        if(strlen($line) > 0) {
+            $out .= $line . "\n";
+        }
+    }
+
+    return $out;
+}
+
+
+// Remove excess lines, e.g. if there's a huge stack trace.
+// The actual error log file (/var/log/php-fpm/error.log) will contain the full trace,
+// and anything else from the error output.
+function process($text) {
+
+    $stripped = strip_html_tags($text);
+    $lines = explode("\n", $stripped);
+    $out = "";
+    if(count($lines) > 5) {
+        for($i=0; $i<5; $i++) {
+            $out .= $lines[$i] . "\n";
+        }
+        $out .= "Output truncated. See /var/log/php-fpm/error.log for full record.\n";
+    } else {
+        $out = $stripped;
+    }
+
+    return $out;
+
+}
+
+
+// Where processed error message should go
+$errorTarget = "/proc/1/fd/2";
+
+
+// Sanity check
+$fileName = $argv[1];
+if(!file_exists($fileName)) {
+    exec("echo ${argv[0]}: Input file \'$fileName\' does not exist. > $errorTarget");
+}
+
+
+// Process (strip tags/js/CSS and shorten, if necessary) the error output
+$err = process(file_get_contents($fileName));
+
+
+// Send output to target.
+// Note that we can't open pipes (like /proc/1/fd/2) directly from within PHP as they're pipes!
+$tempFile = trim("/tmp/striptags-temp-" . `date +'%Y_%m_%d_%H_%M_%S_%N'`);
+file_put_contents($tempFile, $err);
+
+
+exec("cat $tempFile > /proc/1/fd/2");
+exec("echo Output truncated. See /var/log/php-fpm/error.log for full record.");
+unlink($tempFile);
+

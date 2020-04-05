@@ -1,0 +1,13 @@
+#!/bin/bash
+
+# Blast all harmful cached files (especially WSDLs) out of /tmp before starting server.
+# Does not clear out the profiling directory.
+for file in $(find /tmp |egrep -v "^/tmp/profiling" |grep -v "^/tmp$"); do
+    rm -rf $file
+done
+
+touch /tmp/php_error_log
+chown www-data:www-data /tmp/php_error_log
+
+# Start syslog-ng; this should be replaced someday with ELK stack
+/etc/init.d/syslog-ng start

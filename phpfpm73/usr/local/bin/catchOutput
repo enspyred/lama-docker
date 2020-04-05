@@ -1,0 +1,15 @@
+#!/bin/bash
+fileName=`/bin/date +'___%Y_%m_%d_%H_%M_%S_%N'`
+
+# San check
+if [ -f "/tmp/$fileName" ]; then
+	rm /tmp/$fileName
+fi
+
+# Read line from stdin
+while read line; do
+	echo $line >> /tmp/$fileName
+done
+
+# Call script that sanitizes input, and sends to console
+/usr/local/bin/stripTagsAndSendToConsole /tmp/$fileName

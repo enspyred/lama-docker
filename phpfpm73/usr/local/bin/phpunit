@@ -1,0 +1,25 @@
+#!/bin/sh
+
+# This script will help you run phpunit inside Docker images.
+# Use the --profiling flag if you want to turn that on.
+
+if [ ! -f vendor/bin/phpunit ]; then
+    echo "phpunit not found - are you in a site directory?"
+    exit 1
+fi
+
+PROFILER=off
+
+case "$1" in
+    --profile)
+        PROFILER=on
+        shift
+        ;;
+    --help|-?)
+        echo "Usage: phpunit [--profile]|[--help]|[-?]"
+        exit
+        ;;
+esac
+
+set -x
+php -d xdebug.profiler_enable=$PROFILER vendor/bin/phpunit $@

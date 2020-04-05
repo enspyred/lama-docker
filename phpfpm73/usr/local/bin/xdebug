@@ -1,0 +1,79 @@
+#!/bin/bash
+
+# This script, when run as root, can enable and disable XDebug.
+
+
+# Root check.
+if [ $(id -u) -ne 0 ]; then
+    echo "You must be root to do this. Try dshell 73 root."
+    exit 3
+fi
+
+
+# Find PHP config directory.
+if [ -d /usr/local/etc/php/conf.d ]; then
+    # In Docker
+    PHP_CONF_ROOT="/usr/local/etc/php/conf.d"
+    XDEBUG_CONF="docker-php-ext-xdebug.ini"
+elif [ -d /etc/php.d ]; then
+    # In host
+    PHP_CONF_ROOT="/etc/php.d"
+    XDEBUG_CONF="15-xdebug.ini"
+else
+    # ???
+    echo "Unable to find PHP configuration root."
+    exit 5
+fi
+
+
+# Set up directories.
+PHP_CONF_DISABLED="$PHP_CONF_ROOT/disabled"
+XDEBUG_CONF_ENABLED="$PHP_CONF_ROOT/$XDEBUG_CONF"
+XDEBUG_CONF_DISABLED="$PHP_CONF_DISABLED/$XDEBUG_CONF"
+
+
+# Create 'disabled' directory if missing.
+if [ ! -d $PHP_CONF_DISABLED ]; then
+    echo "Creating directory: $PHP_CONF_DISABLED";
+    mkdir $PHP_CONF_DISABLED
+fi
+
+
+# Execute command.
+case $1 in
+
+    # Move to config root if not already there.
+    enable)
+        if [ -f "$XDEBUG_CONF_ENABLED" ]; then
+            echo "XDebug already enabled."
+            exit 0
+        fi
+        if [ -f "$XDEBUG_CONF_DISABLED" ]; then
+            mv $XDEBUG_CONF_DISABLED $XDEBUG_CONF_ENABLED
+            echo "XDebug enabled.";
+        else
+            echo "XDebug conf file not found in $XDEBUG_CONF_DISABLED."
+            exit 2
+        fi
+        ;;
+
+    # Move to disabled if not already there.
+    disable)
+        if [ -f "$XDEBUG_CONF_DISABLED" ]; then
+            echo "XDebug already disabled."
+            exit 0
+        fi
+        if [ -f "$XDEBUG_CONF_ENABLED" ]; then
+            mv $XDEBUG_CONF_ENABLED $XDEBUG_CONF_DISABLED
+            echo "XDebug disabled."
+        else
+            echo "XDebug conf file not found in $XDEBUG_CONF_ENABLED."
+        fi
+        ;;
+
+    # Print help.
+    *)
+        echo "Usage: xdebug enable|disable"
+        exit 1;
+
+esac

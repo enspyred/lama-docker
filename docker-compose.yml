@@ -1,0 +1,65 @@
+version: '3.4'
+# /etc/nginx/conf.d/local.lamodern.conf:24
+services:
+    # LAMA NGINX -----------#
+    lama:
+        build: ./nginx
+        container_name: local.lamodern.com
+        ports:
+            - "80:80"
+            - "443:443"
+        volumes:
+            - ./www:/var/www/:z
+            - ./conf.d:/etc/nginx/conf.d/:z
+            - ./logs:/logs:z
+            - ./certs/ssl:/etc/nginx/certs
+        links:
+            - phpfpm73
+
+    # PHP 7.3 -----------#
+    phpfpm73:
+        container_name: phpfpm73
+        build:
+            context: ./phpfpm73
+            target: ${BUILD_TARGET}
+            args:
+                - DISPLAY_ENVIRONMENT=PHP-FPM 7.3 Docker
+                - SERVICE_USER_ID
+                - SERVICE_GROUP_ID
+                - XDEBUG_PROFILER_ENABLED
+                - XDEBUG_PROFILER_TRIGGER
+                - XDEBUG_PROFILER_TRIGGER_VALUE
+        volumes:
+            - ./www:/var/www:z
+            - ./certs/ssl:/etc/nginx/certs
+        links: 
+            - mysql
+
+    # MYSQL 5.6 -----------#
+    mysql:
+        container_name: mysql
+        build: ./mysql
+        entrypoint: ['/entrypoint.sh', '--default-authentication-plugin=mysql_native_password']
+        restart: always
+        ports:
+            - "3307:3306"
+        volumes:
+            - ./mysql/data:/var/lib/mysql/:z
+        environment:
+            MYSQL_ROOT_PASSWORD : 123456
+            MYSQL_ALLOW_EMPTY_PASSWORD: "YES"
+
+
+    # elasticsearch:
+    #     container_name: elasticsearch
+    #     build: ./elasticsearch
+    #     container_name: elasticsearch
+    #     ports:
+    #         - "127.0.0.1:9200:9200"
+    #         - "127.0.0.1:9300:9300"
+    #     volumes:
+    #         - ./elasticsearch/data:/usr/share/elasticsearch/data:z
+
+volumes:
+    sock:
+    mysql_data:
