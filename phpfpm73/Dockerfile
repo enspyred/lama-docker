@@ -179,13 +179,11 @@ RUN ln -s /etc/dshell/profile /var/www/.profile && \
     echo "source /etc/dshell/profile" >> /root/.bashrc && \
     echo "${DISPLAY_ENVIRONMENT}" > /etc/dshell/display-environment && \
     echo "www-data" > /etc/dshell/default-user && \
-    echo "/var/www/html" > /etc/dshell/default-user-start-dir
+    echo "/var/www" > /etc/dshell/default-user-start-dir
 
 # This is the target docker-compose will try to reach if .env specifies BUILD_TARGET=non-dev.
 # This should be used in QA, UAT, and Production.
 FROM release AS non-dev
-
-
 
 # If you specify BUILD_TARGET=dev, docker-compose will run everything after this point.
 # This causes xdebug to be available in dev, but not in other environments.

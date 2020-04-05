@@ -1,10 +1,12 @@
-version: '3.4'
-# /etc/nginx/conf.d/local.lamodern.conf:24
-services:
-    # LAMA NGINX -----------#
-    lama:
+version: '3.7'
+services:      - /var/run/docker.sock:/tmp/docker.sock:ro
+    #-------------------------------
+    # Server
+    #-------------------------------
+    # lama NGINX - Serves all 3 Apps -----------#
+    lama-nginx:
         build: ./nginx
-        container_name: local.lamodern.com
+        container_name: lama-nginx
         ports:
             - "80:80"
             - "443:443"
@@ -14,11 +16,14 @@ services:
             - ./logs:/logs:z
             - ./certs/ssl:/etc/nginx/certs
         links:
-            - phpfpm73
-
+            - lama-phpfpm73
+    
+    #-------------------------------
+    # App Services
+    #-------------------------------
     # PHP 7.3 -----------#
-    phpfpm73:
-        container_name: phpfpm73
+    lama-phpfpm73:
+        container_name: lama-phpfpm73
         build:
             context: ./phpfpm73
             target: ${BUILD_TARGET}
@@ -33,11 +38,11 @@ services:
             - ./www:/var/www:z
             - ./certs/ssl:/etc/nginx/certs
         links: 
-            - mysql
+            - lama-mysql
 
     # MYSQL 5.6 -----------#
-    mysql:
-        container_name: mysql
+    lama-mysql:
+        container_name: lama-mysql
         build: ./mysql
         entrypoint: ['/entrypoint.sh', '--default-authentication-plugin=mysql_native_password']
         restart: always
@@ -50,8 +55,9 @@ services:
             MYSQL_ALLOW_EMPTY_PASSWORD: "YES"
 
 
-    # elasticsearch:
-    #     container_name: elasticsearch
+    # ElasticSearch -----------#
+    # lama-elasticsearch:
+    #     container_name: lama-elasticsearch
     #     build: ./elasticsearch
     #     container_name: elasticsearch
     #     ports:
