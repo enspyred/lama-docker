@@ -11,7 +11,7 @@ services:
             - "80:80"
             - "443:443"
         volumes:
-            - ./www:/var/www/:z
+            - ./html:/var/www/html/:z
             - ./conf.d:/etc/nginx/conf.d/:z
             - ./logs:/logs:z
             - ./certs/ssl:/etc/nginx/certs
@@ -35,7 +35,7 @@ services:
                 - XDEBUG_PROFILER_TRIGGER
                 - XDEBUG_PROFILER_TRIGGER_VALUE
         volumes:
-            - ./www:/var/www:z
+            - ./html:/var/www/html/:z
             - ./certs/ssl:/etc/nginx/certs
         links: 
             - lama-mysql
