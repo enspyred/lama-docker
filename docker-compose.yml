@@ -7,17 +7,15 @@ services:
     lama-nginx:
         container_name: lama-nginx
         image: lama-nginx
-        build: ./nginx
+        build: ./common/services/nginx
         ports:
             - "80:80"
             - "443:443"
         volumes:
             - ./html:/var/www/html/:z
-            - ./conf.d:/etc/nginx/conf.d/:z
             - ./logs:/logs:z
-            - ./certs/ssl:/etc/nginx/certs
-        links:
-            - lama-phpfpm73
+            - ./common/conf.d:/etc/nginx/conf.d:z
+            - ./common/certs/ssl:/etc/nginx/certs:z
     
     #-------------------------------
     # App Services
@@ -27,7 +25,7 @@ services:
         container_name: lama-phpfpm73
         image: lama-phpfpm73
         build:
-            context: ./phpfpm73
+            context: ./common/services/phpfpm73
             target: ${BUILD_TARGET}
             args:
                 - DISPLAY_ENVIRONMENT=PHP-FPM 7.3 Docker
@@ -38,21 +36,20 @@ services:
                 - XDEBUG_PROFILER_TRIGGER_VALUE
         volumes:
             - ./html:/var/www/html/:z
-            - ./certs/ssl:/etc/nginx/certs
-        links: 
-            - lama-mysql
+            - ./logs:/var/log/php-fpm:z
+            - ./common/certs/ssl:/etc/nginx/certs:z
 
     # MYSQL 5.6 -----------#
     lama-mysql:
         container_name: lama-mysql
         image: lama-mysql
-        build: ./mysql
+        build: ./common/services/mysql
         entrypoint: ['/entrypoint.sh', '--default-authentication-plugin=mysql_native_password']
         restart: always
         ports:
             - "3307:3306"
         volumes:
-            - ./mysql/data:/var/lib/mysql/:z
+            - ./common/services/mysql/data:/var/lib/mysql/:z
         environment:
             MYSQL_ROOT_PASSWORD : 123456
             MYSQL_ALLOW_EMPTY_PASSWORD: "YES"

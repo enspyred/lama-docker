@@ -1,6 +1,6 @@
 logs/*
 .DS_Store
 .vscode
-mysql/data/*
-elasticsearch/data/*
+common/services/mysql/data/*
+common/services/elasticsearch/data/*
 .idea/
