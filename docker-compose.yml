@@ -5,8 +5,9 @@ services:
     #-------------------------------
     # lama NGINX - Serves all 3 Apps -----------#
     lama-nginx:
-        build: ./nginx
         container_name: lama-nginx
+        image: lama-nginx
+        build: ./nginx
         ports:
             - "80:80"
             - "443:443"
@@ -24,6 +25,7 @@ services:
     # PHP 7.3 -----------#
     lama-phpfpm73:
         container_name: lama-phpfpm73
+        image: lama-phpfpm73
         build:
             context: ./phpfpm73
             target: ${BUILD_TARGET}
@@ -43,6 +45,7 @@ services:
     # MYSQL 5.6 -----------#
     lama-mysql:
         container_name: lama-mysql
+        image: lama-mysql
         build: ./mysql
         entrypoint: ['/entrypoint.sh', '--default-authentication-plugin=mysql_native_password']
         restart: always
@@ -69,3 +72,8 @@ services:
 volumes:
     sock:
     mysql_data:
+
+networks:
+    default:
+        name: lama
+        driver: bridge
