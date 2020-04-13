@@ -7,5 +7,5 @@ Some instructions would be nice here.
 | App | URL |
 |---|---|
 | LA Modern Front End | https://lamodern.local:6001/ |
-| LA Modern Back End | https://app.lamodern.local:6002/ |
-| Wordpress CMS  | https://wp.lamodern.local:6003/ |
+| LA Modern Back End | https://app.lamodern.local:6001/ |
+| Wordpress CMS  | https://wp.lamodern.local:6001/ |
