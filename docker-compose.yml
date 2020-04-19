@@ -54,6 +54,16 @@ services:
             MYSQL_ROOT_PASSWORD : 123456
             MYSQL_ALLOW_EMPTY_PASSWORD: "YES"
 
+    #-------------------------------
+    # Server
+    #-------------------------------
+    # lama MONGO - Serves app.lamodern -----------#
+    lama-mongo:
+        container_name: lama-mongo
+        image: lama-mongo
+        build: ./common/services/mongo
+        ports:
+            - "6003:27017"
 
     # ElasticSearch -----------#
     # lama-elasticsearch:
