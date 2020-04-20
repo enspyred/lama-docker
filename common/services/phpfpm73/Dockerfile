@@ -48,7 +48,8 @@ RUN apt-get update \
 # Install Node stable (hence NPM) and Yarn
 RUN curl -sL https://deb.nodesource.com/setup_10.x | bash - && \
     apt install -y nodejs && \
-    npm install -g yarn
+    npm install -g yarn \
+    yarn upgrade
 
 # Clear dpkg lists to save a lil' space
 RUN rm -rf /var/lib/apt/lists/*

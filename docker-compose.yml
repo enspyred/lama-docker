@@ -12,7 +12,7 @@ services:
             - "6000:80"
             - "6001:443"
         volumes:
-            - ./html:/var/www/html/:z
+            - ./html:/var/www/html/:cached
             - ./logs:/logs:z
             - ./common/conf.d:/etc/nginx/conf.d:z
             - ./common/certs/ssl:/etc/nginx/certs:z
@@ -35,7 +35,7 @@ services:
                 - XDEBUG_PROFILER_TRIGGER
                 - XDEBUG_PROFILER_TRIGGER_VALUE
         volumes:
-            - ./html:/var/www/html/:z
+            - ./html:/var/www/html/:cached
             - ./logs:/var/log/php-fpm:z
             - ./common/certs/ssl:/etc/nginx/certs:z
 
