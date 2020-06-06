@@ -1,0 +1,4 @@
+#!/bin/bash
+
+# Any commands that should be run before Redis starts should be here.
+

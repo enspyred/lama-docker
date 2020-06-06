@@ -76,6 +76,18 @@ services:
     #     volumes:
     #         - ./elasticsearch/data:/usr/share/elasticsearch/data:z
 
+
+    #-------------------------------
+    # Server
+    #-------------------------------
+    # lama REDIS - Serves lamodern -----------#
+    lama-redis:
+        container_name: lama-redis
+        image: lama-redis
+        build: ./common/services/redis
+        ports:
+        - "6379:6379"
+      #
 volumes:
     sock:
     mysql_data:
