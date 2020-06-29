@@ -1,0 +1,9 @@
+version: '3.7'
+
+services:
+    web:
+        volumes:
+            - ./html:/var/www/html/:nocopy
+volumes:
+    lama_docker_sync:
+external: true
