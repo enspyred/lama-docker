@@ -55,9 +55,21 @@ RUN curl -sL https://deb.nodesource.com/setup_10.x | bash - && \
 RUN rm -rf /var/lib/apt/lists/*
 
 # Install PHP extensions
-RUN docker-php-ext-install pdo pdo_mysql mysqli soap mbstring sockets zip pcntl opcache fileinfo gd && \
+RUN docker-php-ext-install pdo pdo_mysql mysqli soap mbstring sockets zip pcntl opcache fileinfo && \
     docker-php-ext-install intl && docker-php-ext-configure intl && \
     docker-php-ext-install tidy && docker-php-ext-configure tidy
+
+# Install gd
+RUN echo "Installing gd ...."
+RUN docker-php-ext-configure gd \
+    --with-gd \
+    --with-jpeg-dir \
+    --with-png-dir \
+    --with-zlib-dir \
+    --with-freetype-dir
+
+RUN docker-php-ext-install gd
+RUN echo "Installed gd ...."
 
 # PECLs
 RUN pecl channel-update pecl.php.net && \
