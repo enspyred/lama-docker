@@ -205,23 +205,27 @@ FROM release AS dev
 RUN echo "********** Setting up dev environment **********"
 
 # XDebug
-ARG XDEBUG_PROFILER_ENABLED
-ARG XDEBUG_PROFILER_TRIGGER
-ARG XDEBUG_PROFILER_TRIGGER_VALUE
+ARG XDEBUG_IDE_KEY
+ARG XDEBUG_HOST_PORT_PHP
+ARG XDEBUG_LOG_LEVEL
 
 RUN mkdir -p /tmp/profiling && \
     chown www-data:www-data /tmp/profiling
 
 RUN docker-php-ext-enable xdebug && \
     printf "%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n" \
-    "xdebug.profiler_enable=${XDEBUG_PROFILER_ENABLED}" \
-    "xdebug.profiler_enable_trigger=${XDEBUG_PROFILER_TRIGGER}" \
-    "xdebug.profiler_enable_trigger_value=${XDEBUG_PROFILER_TRIGGER_VALUE}" \
-    "xdebug.profiler_output_dir = /tmp/profiling" \
-    "xdebug.profiler_output_name = cachegrind.out" \
-    "xdebug.remote_enable=1" \
-    "xdebug.remote_port=9999" \
-    "xdebug.remote_connect_back=1" \
+    "xdebug.trigger_value=montrose9662445" \
+    "xdebug.output_dir=/tmp/profiling" \
+    "xdebug.profiler_output_name=cachegrind.out" \
+    "xdebug.start_with_request=yes" \
+    "xdebug.mode=debug" \
+    "xdebug.remote_handler=dbgp" \
+    "xdebug.discover_client_host=0" \
+    "xdebug.client_host=host.docker.internal" \
+    "xdebug.log=/var/log/xdebug/xdebug.log" \
+    "xdebug.log_level=${XDEBUG_LOG_LEVEL}" \
+    "xdebug.client_port=${XDEBUG_HOST_PORT_PHP}" \
+    "xdebug.idekey=${XDEBUG_IDE_KEY}" \
     >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini
 
 RUN printf "[PHP]\nmax_input_vars = 10000" >> /usr/local/etc/php/conf.d/max_input_vars.ini

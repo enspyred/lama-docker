@@ -4,3 +4,4 @@ logs/*
 common/services/mysql/data/*
 common/services/elasticsearch/data/*
 .idea/
+.env
