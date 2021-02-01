@@ -206,7 +206,7 @@ RUN echo "********** Setting up dev environment **********"
 
 # XDebug
 ARG XDEBUG_IDE_KEY
-ARG XDEBUG_HOST_PORT_PHP
+ARG XDEBUG_CLIENT_HOST
 ARG XDEBUG_LOG_LEVEL
 
 RUN mkdir -p /tmp/profiling && \
@@ -221,10 +221,9 @@ RUN docker-php-ext-enable xdebug && \
     "xdebug.mode=debug" \
     "xdebug.remote_handler=dbgp" \
     "xdebug.discover_client_host=0" \
-    "xdebug.client_host=host.docker.internal" \
+    "xdebug.client_host=${XDEBUG_CLIENT_HOST}" \
     "xdebug.log=/var/log/xdebug/xdebug.log" \
     "xdebug.log_level=${XDEBUG_LOG_LEVEL}" \
-    "xdebug.client_port=${XDEBUG_HOST_PORT_PHP}" \
     "xdebug.idekey=${XDEBUG_IDE_KEY}" \
     >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini
 

@@ -31,9 +31,11 @@ services:
                 - DISPLAY_ENVIRONMENT=PHP-FPM 7.3 Docker
                 - SERVICE_USER_ID
                 - SERVICE_GROUP_ID
-                - XDEBUG_IDE_KEY
-                - XDEBUG_HOST_PORT_PHP
                 - XDEBUG_LOG_LEVEL
+                - XDEBUG_IDE_KEY
+                - XDEBUG_CLIENT_HOST
+        ports:
+            - "9000"
         volumes:
             - ./html:/var/www/html/:cached
             - ./logs:/var/log/php-fpm:z
