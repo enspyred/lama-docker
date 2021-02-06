@@ -3,7 +3,7 @@ services:
     #-------------------------------
     # Server
     #-------------------------------
-    # lama NGINX - Serves all 3 Apps -----------#
+    # lama nginx -----------#
     lama-nginx:
         container_name: lama-nginx
         image: lama-nginx
