@@ -2,6 +2,5 @@ logs/*
 .DS_Store
 .vscode
 common/services/mysql/data/*
-common/services/elasticsearch/data/*
 .idea/
 .env

@@ -1,32 +1,25 @@
 version: '3.7'
 services:
-    #-------------------------------
-    # Server
-    #-------------------------------
+
     # lama nginx -----------#
-    lama-nginx:
-        container_name: lama-nginx
-        image: lama-nginx
+    lama_app:
+        container_name: lama_app
         build: ./common/services/nginx
         ports:
             - "6000:80"
             - "6001:443"
+        restart: on-failure
         volumes:
-            - ./html:/var/www/html/:cached
+            - ./html/lama_app:/var/www/html/lama_app/:cached
             - ./logs:/logs:z
             - ./common/conf.d:/etc/nginx/conf.d:z
             - ./common/certs/ssl:/etc/nginx/certs:z
-    
-    #-------------------------------
-    # App Services
-    #-------------------------------
+
     # PHP 7.3 -----------#
-    lama-phpfpm73:
-        container_name: lama-phpfpm73
-        image: lama-phpfpm73
+    lama_php:
+        container_name: lama_php
         build:
-            context: ./common/services/phpfpm73
-            target: ${BUILD_TARGET}
+            context: ./common/services/php
             args:
                 - DISPLAY_ENVIRONMENT=PHP-FPM 7.3 Docker
                 - SERVICE_USER_ID
@@ -37,17 +30,24 @@ services:
         ports:
             - "9000"
         volumes:
-            - ./html:/var/www/html/:cached
-            - ./logs:/var/log/php-fpm:z
-            - ./common/certs/ssl:/etc/nginx/certs:z
+            - ./html:/var/www/html/
+            - ./logs/xdebug.log:/var/log/xdebug/xdebug.log
+            # - ./logs:/var/log/php-fpm:z
+            - /etc/hosts:/etc/hosts
+            - ~/.ssh:/var/www/.ssh
+        cap_add:
+            - SYS_PTRACE
+        security_opt:
+            - apparmor:unconfined
 
-    # MYSQL 5.6 -----------#
-    lama-mysql:
-        container_name: lama-mysql
-        image: lama-mysql
+    # MYSQL 8.0.23 -----------#
+    lama_mysql:
+        container_name: lama_mysql
         build: ./common/services/mysql
         entrypoint: ['/entrypoint.sh', '--default-authentication-plugin=mysql_native_password']
         restart: always
+        cap_add:
+            - SYS_NICE  # CAP_SYS_NICE
         ports:
             - "6002:3306"
         volumes:
@@ -56,43 +56,18 @@ services:
             MYSQL_ROOT_PASSWORD : 123456
             MYSQL_ALLOW_EMPTY_PASSWORD: "YES"
 
-    #-------------------------------
-    # Server
-    #-------------------------------
-    # lama MONGO - Serves app.lamodern -----------#
-    lama-mongo:
-        container_name: lama-mongo
-        image: lama-mongo
-        build: ./common/services/mongo
-        ports:
-            - "6003:27017"
 
-    # ElasticSearch -----------#
-    # lama-elasticsearch:
-    #     container_name: lama-elasticsearch
-    #     build: ./elasticsearch
-    #     container_name: elasticsearch
-    #     ports:
-    #         - "127.0.0.1:9200:9200"
-    #         - "127.0.0.1:9300:9300"
-    #     volumes:
-    #         - ./elasticsearch/data:/usr/share/elasticsearch/data:z
-
-
-    #-------------------------------
-    # Server
-    #-------------------------------
-    # lama REDIS - Serves lamodern -----------#
-    lama-redis:
-        container_name: lama-redis
-        image: lama-redis
+    # Redis 5.1.1 -----------#
+    lama_redis:
+        container_name: lama_redis
         build: ./common/services/redis
         ports:
         - "6379:6379"
-      #
-volumes:
-    sock:
-    mysql_data:
+
+
+# volumes:
+#     sock:
+#     mysql_data:
 
 networks:
     default:

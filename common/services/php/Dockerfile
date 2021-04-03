@@ -48,8 +48,7 @@ RUN apt-get update \
 # Install Node stable (hence NPM) and Yarn
 RUN curl -sL https://deb.nodesource.com/setup_10.x | bash - && \
     apt install -y nodejs && \
-    npm install -g yarn \
-    yarn upgrade
+    npm install -g yarn
 
 # Clear dpkg lists to save a lil' space
 RUN rm -rf /var/lib/apt/lists/*
@@ -58,18 +57,6 @@ RUN rm -rf /var/lib/apt/lists/*
 RUN docker-php-ext-install pdo pdo_mysql mysqli soap mbstring sockets zip pcntl opcache fileinfo && \
     docker-php-ext-install intl && docker-php-ext-configure intl && \
     docker-php-ext-install tidy && docker-php-ext-configure tidy
-
-# Install gd
-RUN echo "Installing gd ...."
-RUN docker-php-ext-configure gd \
-    --with-gd \
-    --with-jpeg-dir \
-    --with-png-dir \
-    --with-zlib-dir \
-    --with-freetype-dir
-
-RUN docker-php-ext-install gd
-RUN echo "Installed gd ...."
 
 # PECLs
 RUN pecl channel-update pecl.php.net && \
@@ -80,6 +67,7 @@ RUN pecl channel-update pecl.php.net && \
 
 # XDebug is compiled, but not enabled or configured yet.
 # It's only turned on if BUILD_TARGET is set to dev in Docker's .env file.
+# Currently Xdebug 3.0 deprecates/changes props for debugging.
 RUN pecl install xdebug
 
 # ^^^ PLEASE PLACE ALL PACKAGE INSTALL/COMPILATION TASKS ABOVE THIS LINE ^^^
@@ -89,10 +77,17 @@ ARG DISPLAY_ENVIRONMENT
 ARG SERVICE_USER_ID
 ARG SERVICE_GROUP_ID
 
+# Copy HJost SSH to www-data user folder
+RUN pwd
+
+# RUN mkdir -p /var/www/.ssh
+# COPY .ssh/ /var/www/.ssh/
+
 # Change www-data to run on correct UID/GID, so we don't get permission errors
 RUN usermod -u ${SERVICE_USER_ID} www-data && \
     groupmod -g ${SERVICE_GROUP_ID} www-data && \
-    chown www-data:www-data /var/www
+    mkdir -p /var/www/.ssh && \
+    chown -R www-data:www-data /var/www
 
 # Configuration: System
 RUN sed -i -e "s/ -nobackup/-nobackup/g" /etc/joe/joerc
@@ -119,8 +114,9 @@ RUN mkdir -p /var/log/php-fpm/phpfpm${PHP_VERSION} && \
     chown www-data:www-data /var/log/php-fpm/phpfpm${PHP_VERSION}
 
 # Configure error_log
+# TODO: this does not look right, given WF and NAV both use PHP73, and all others will in the future.
 RUN echo "\
-error_log = /tmp/php_error_log\n\
+error_log = /logs/ltr-front-end/error.log\n\
 display_errors = On\n\
 display_startup_errors = On\n\
 error_reporting = E_ALL\n\
@@ -133,6 +129,11 @@ report_memleaks = On\n\
 syslog.facility = LOG_USER\n\
 syslog.ident = php\n\
 " > /usr/local/etc/php/conf.d/error_log.ini
+
+# Configure memory_limit /usr/local/etc/php/conf.d/memory_limit.ini
+RUN echo "\
+memory_limit = -1\n\
+" > /usr/local/etc/php/conf.d/memory_limit.ini
 
 # Configuration: Error Logging
 RUN sed -i -e "s/;log_level = notice/log_level = error/g" /usr/local/etc/php-fpm.d/www.conf && \
@@ -181,9 +182,10 @@ RUN sed -i -E 's/^pm = .*$/pm = static/g' /usr/local/etc/php-fpm.d/www.conf && \
     sed -i -E 's/^pm.min_spare_servers.*$/;pm.min_spare_servers = 1/g' /usr/local/etc/php-fpm.d/www.conf && \
     sed -i -E 's/^pm.max_spare_servers.*$/;pm.max_spare_servers = 3/g' /usr/local/etc/php-fpm.d/www.conf
 
-# Composer
-COPY composer /usr/bin/composer
-RUN chmod a+x /usr/bin/composer
+# Updated Composer from 1.8.0 -> v1.10.1
+# v1.10 does not work with some libraries
+# v2 breaks CTM libraries with composer.json names that do not comply
+RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer --version=1.10.1
 
 # dshell
 COPY common/dshell /usr/local/bin
@@ -192,7 +194,8 @@ RUN ln -s /etc/dshell/profile /var/www/.profile && \
     echo "source /etc/dshell/profile" >> /root/.bashrc && \
     echo "${DISPLAY_ENVIRONMENT}" > /etc/dshell/display-environment && \
     echo "www-data" > /etc/dshell/default-user && \
-    echo "/var/www/html" > /etc/dshell/default-user-start-dir
+    echo "/var/www/html" > /etc/dshell/default-user-start-dir && \
+    echo alias php73='php' >> /root/.bashrc
 
 # This is the target docker-compose will try to reach if .env specifies BUILD_TARGET=non-dev.
 # This should be used in QA, UAT, and Production.
